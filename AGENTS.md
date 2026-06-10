@@ -54,8 +54,15 @@ defaults delete $BID   # SIEMPRE restaurar al terminar
   en `Info.plist` + `application(_:open:)`. No usar los deprecados
   `application:openFiles:`.
 - **Menú contextual del Finder** = `NSServices` en `Info.plist` + objeto
-  `ServiceProvider` registrado en `NSApp.servicesProvider`. El selector Swift
-  `eraseFiles(_:userData:error:)` corresponde al `NSMessage` `eraseFiles`.
+  `ServiceProvider` registrado con `NSRegisterServicesProvider(provider,
+  "Permanent Eraser")`. El nombre del puerto debe coincidir EXACTO con el
+  `NSPortName` del plist: el registro automático (`NSApp.servicesProvider`)
+  usaría el nombre del proceso (`PermanentEraser`, sin espacio) y los clics del
+  menú nunca llegarían. El selector Swift `eraseFiles(_:userData:error:)`
+  corresponde al `NSMessage` `eraseFiles`. Los servicios de terceros pueden
+  arrancar deshabilitados: se activan vía `defaults write pbs NSServicesStatus`
+  (ver README) y se prueban end-to-end con `NSPerformService("Borrar de forma
+  segura", pasteboard)`, que recorre el mismo camino que el clic real.
 
 ## Invariantes que NO se pueden romper
 

@@ -39,9 +39,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
 
         // Registrar el Servicio del menú contextual lo antes posible, para poder
         // recibir su evento incluso si llega durante el arranque en frío.
+        // Registro explícito del puerto: debe coincidir EXACTO con el NSPortName
+        // del Info.plist ("Permanent Eraser"). El registro automático de AppKit
+        // usaría el nombre del proceso ("PermanentEraser", sin espacio) y los
+        // clics del menú no llegarían nunca a la app.
         let provider = ServiceProvider()
         provider.onFiles = { [weak self] urls in self?.incomingFromService(urls) }
-        NSApp.servicesProvider = provider
+        NSRegisterServicesProvider(provider, "Permanent Eraser")
         serviceProvider = provider
     }
 

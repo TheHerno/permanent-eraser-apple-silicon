@@ -72,6 +72,19 @@ Genera `build/Permanent Eraser.app` (~1.5 MB), firmada ad-hoc.
 > En el primer borrado dentro de Escritorio/Documentos/Descargas, macOS puede
 > pedir permiso de acceso a esa carpeta (TCC). Es normal; concedelo.
 
+**Menú contextual**: aparece al hacer clic derecho sobre archivos en el Finder,
+abajo de todo (directo o dentro del submenú **Servicios**), después de abrir la
+app por primera vez. Si no aparece, activalo en **Ajustes del Sistema › Teclado ›
+Funciones rápidas de teclado… › Servicios › Archivos y carpetas › Borrar de
+forma segura**, o desde la terminal:
+
+```bash
+defaults write pbs NSServicesStatus -dict-add \
+  "com.edenwaith.permanenteraser.swift - Borrar de forma segura - eraseFiles" \
+  '{enabled_context_menu = 1; enabled_services_menu = 1; presentation_modes = {ContextMenu = 1; ServicesMenu = 1;};}'
+killall pbs Finder
+```
+
 ## Nota honesta sobre "borrado seguro" en SSD
 
 En el SSD interno de un Mac Apple Silicon, sobrescribir un archivo **no**
