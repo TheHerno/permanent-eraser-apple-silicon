@@ -111,14 +111,14 @@ final class MainWindowController: NSObject, NSWindowDelegate {
 
         openButton.frame = NSRect(x: (size.width - 130) / 2, y: 14, width: 130, height: 30)
         openButton.bezelStyle = .rounded
-        openButton.title = "Elegir archivos…"
+        openButton.title = NSLocalizedString("Choose Files…", comment: "Open panel button")
         openButton.target = self
         openButton.action = #selector(openClicked)
         dropView.addSubview(openButton)
 
         cancelButton.frame = NSRect(x: (size.width - 110) / 2, y: 14, width: 110, height: 30)
         cancelButton.bezelStyle = .rounded
-        cancelButton.title = "Cancelar"
+        cancelButton.title = NSLocalizedString("Cancel", comment: "Cancel button")
         cancelButton.keyEquivalent = "\u{1b}" // Esc
         cancelButton.target = self
         cancelButton.action = #selector(cancelClicked)
@@ -149,7 +149,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         case .idle:
             iconView.image = appIcon
             titleLabel.stringValue = "Permanent Eraser"
-            detailLabel.stringValue = "Arrastrá archivos o carpetas aquí, o sobre el icono del Dock, para borrarlos de forma segura."
+            detailLabel.stringValue = NSLocalizedString("Drag files or folders here, or onto the Dock icon, to erase them securely.", comment: "Idle state hint")
             progressBar.isHidden = true
             progressBar.stopAnimation(nil)
             statusLabel.isHidden = true
@@ -157,7 +157,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             cancelButton.isHidden = true
         case .erasing:
             iconView.image = appIcon
-            titleLabel.stringValue = "Preparando…"
+            titleLabel.stringValue = NSLocalizedString("Preparing…", comment: "Progress state")
             detailLabel.stringValue = ""
             progressBar.isHidden = false
             progressBar.isIndeterminate = true
@@ -182,11 +182,11 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             progressBar.isIndeterminate = false
             progressBar.stopAnimation(nil)
         }
-        titleLabel.stringValue = "Borrando…"
+        titleLabel.stringValue = NSLocalizedString("Erasing…", comment: "Progress state")
         detailLabel.stringValue = p.currentItem
         progressBar.doubleValue = p.fraction
         if p.itemsTotal > 1 {
-            statusLabel.stringValue = "\(min(p.itemsDone + 1, p.itemsTotal)) de \(p.itemsTotal)"
+            statusLabel.stringValue = String(format: NSLocalizedString("%d of %d", comment: "Progress counter"), min(p.itemsDone + 1, p.itemsTotal), p.itemsTotal)
         } else {
             statusLabel.stringValue = ""
         }
@@ -205,7 +205,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     @objc private func openClicked() { onOpen?() }
     @objc private func cancelClicked() {
         cancelButton.isEnabled = false
-        titleLabel.stringValue = "Cancelando…"
+        titleLabel.stringValue = NSLocalizedString("Canceling…", comment: "Progress state")
         onCancel?()
     }
 }

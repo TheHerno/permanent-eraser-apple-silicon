@@ -37,19 +37,31 @@ enum PassPattern {
 }
 
 /// Métodos de borrado, espejo de las opciones del Permanent Eraser original.
+/// El rawValue es un identificador estable (se persiste en UserDefaults);
+/// el texto visible sale de `displayName`/`detail`, localizados.
 enum EraseMethod: String, CaseIterable {
-    case fast    = "Rápido (1 pasada)"
-    case dod3    = "DoD 3 pasadas"
-    case dod7    = "DoD 7 pasadas (5220.22-M)"
-    case gutmann = "Gutmann 35 pasadas"
+    case fast    = "fast"
+    case dod3    = "dod3"
+    case dod7    = "dod7"
+    case gutmann = "gutmann"
+
+    /// Nombre visible en la UI.
+    var displayName: String {
+        switch self {
+        case .fast:    return NSLocalizedString("Fast (1 pass)", comment: "Erase method name")
+        case .dod3:    return NSLocalizedString("DoD 3-pass", comment: "Erase method name")
+        case .dod7:    return NSLocalizedString("DoD 7-pass (5220.22-M)", comment: "Erase method name")
+        case .gutmann: return NSLocalizedString("Gutmann 35-pass", comment: "Erase method name")
+        }
+    }
 
     /// Texto descriptivo para la UI de preferencias.
     var detail: String {
         switch self {
-        case .fast:    return "Una pasada. Recomendado para SSD (rápido y sin desgaste innecesario)."
-        case .dod3:    return "Ceros, unos y aleatorio. Estándar DoD 5220.22-M."
-        case .dod7:    return "Siete pasadas. Estándar DoD 5220.22-M ECE. Predeterminado del PE clásico."
-        case .gutmann: return "Treinta y cinco pasadas (Gutmann). El más exhaustivo y el más lento."
+        case .fast:    return NSLocalizedString("One pass. Recommended for SSDs (fast, no unnecessary wear).", comment: "Erase method detail")
+        case .dod3:    return NSLocalizedString("Zeros, ones and random. DoD 5220.22-M standard.", comment: "Erase method detail")
+        case .dod7:    return NSLocalizedString("Seven passes. DoD 5220.22-M ECE standard. Classic PE default.", comment: "Erase method detail")
+        case .gutmann: return NSLocalizedString("Thirty-five passes (Gutmann). The most thorough and the slowest.", comment: "Erase method detail")
         }
     }
 

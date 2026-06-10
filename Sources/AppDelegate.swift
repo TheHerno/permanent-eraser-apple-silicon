@@ -75,10 +75,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
         guard isErasing else { return .terminateNow }
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Hay un borrado en curso"
-        alert.informativeText = "Si salís ahora, el borrado se detendrá. Los archivos ya sobrescritos no se pueden recuperar."
-        alert.addButton(withTitle: "Salir igual")
-        alert.addButton(withTitle: "Seguir borrando")
+        alert.messageText = NSLocalizedString("An erase is in progress", comment: "Quit alert title")
+        alert.informativeText = NSLocalizedString("If you quit now, the erase will stop. Files already overwritten cannot be recovered.", comment: "Quit alert body")
+        alert.addButton(withTitle: NSLocalizedString("Quit Anyway", comment: "Quit alert button"))
+        alert.addButton(withTitle: NSLocalizedString("Keep Erasing", comment: "Quit alert button"))
         if alert.runModal() == .alertFirstButtonReturn {
             currentEraser?.cancel()
             return .terminateNow
@@ -155,13 +155,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
             let alert = NSAlert()
             alert.alertStyle = .critical
             alert.messageText = urls.count == 1
-                ? "¿Borrar “\(urls[0].lastPathComponent)” de forma permanente?"
-                : "¿Borrar \(urls.count) elementos de forma permanente?"
-            alert.informativeText = "Esta acción no se puede deshacer: los datos se sobrescriben y luego se eliminan."
-            alert.addButton(withTitle: "Borrar")
-            alert.addButton(withTitle: "Cancelar")
+                ? String(format: NSLocalizedString("Permanently erase \u{201C}%@\u{201D}?", comment: "Confirm title, one item"), urls[0].lastPathComponent)
+                : String(format: NSLocalizedString("Permanently erase %d items?", comment: "Confirm title, many items"), urls.count)
+            alert.informativeText = NSLocalizedString("This cannot be undone: the data is overwritten and then deleted.", comment: "Confirm body")
+            alert.addButton(withTitle: NSLocalizedString("Erase", comment: "Confirm button"))
+            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "Cancel button"))
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "No volver a preguntar"
+            alert.suppressionButton?.title = NSLocalizedString("Don\u{2019}t ask again", comment: "Confirm suppression checkbox")
             let response = alert.runModal()
             if alert.suppressionButton?.state == .on { Preferences.warnBeforeErasing = false }
             guard response == .alertFirstButtonReturn else {
@@ -198,15 +198,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
         var isCancelled = false
         switch outcome {
         case .success(let n):
-            mainWC.showResult(title: "Listo",
-                detail: "\(n) \(n == 1 ? "elemento borrado" : "elementos borrados") de forma segura.")
+            mainWC.showResult(title: NSLocalizedString("Done", comment: "Result title"),
+                detail: n == 1
+                    ? NSLocalizedString("1 item securely erased.", comment: "Result detail, one item")
+                    : String(format: NSLocalizedString("%d items securely erased.", comment: "Result detail, many items"), n))
         case .partial(let n, let failures):
             hasFailures = true
-            mainWC.showResult(title: "Borrado parcial",
-                detail: "\(n) borrado(s); \(failures.count) no se pudo(ieron) borrar.")
+            mainWC.showResult(title: NSLocalizedString("Partially erased", comment: "Result title"),
+                detail: String(format: NSLocalizedString("%d erased; %d could not be erased.", comment: "Result detail, partial"), n, failures.count))
         case .cancelled:
             isCancelled = true
-            mainWC.showResult(title: "Cancelado", detail: "El borrado se canceló.")
+            mainWC.showResult(title: NSLocalizedString("Canceled", comment: "Result title"), detail: NSLocalizedString("The erase was canceled.", comment: "Result detail, canceled"))
         }
 
         // Arrancar el siguiente lote si quedó alguno en cola.
@@ -240,11 +242,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
     private func reportFailures(_ failures: [(url: URL, reason: String)]) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Algunos elementos no se pudieron borrar"
+        alert.messageText = NSLocalizedString("Some items could not be erased", comment: "Failures alert title")
         let lines = failures.prefix(8).map { "• \($0.url.lastPathComponent): \($0.reason)" }
         var text = lines.joined(separator: "\n")
-        if failures.count > 8 { text += "\n… y \(failures.count - 8) más." }
-        text += "\n\nSuele deberse a permisos. Probá con archivos de tu propiedad o concedé acceso en Ajustes › Privacidad y seguridad."
+        if failures.count > 8 { text += "\n" + String(format: NSLocalizedString("… and %d more.", comment: "Failures alert overflow"), failures.count - 8) }
+        text += "\n\n" + NSLocalizedString("This is usually a permissions issue. Try files you own, or grant access in System Settings › Privacy & Security.", comment: "Failures alert hint")
         alert.informativeText = text
         alert.addButton(withTitle: "OK")
         alert.runModal()
@@ -267,8 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = "Borrar"
-        panel.message = "Elegí archivos o carpetas para borrar de forma segura."
+        panel.prompt = NSLocalizedString("Erase", comment: "Confirm button")
+        panel.message = NSLocalizedString("Choose files or folders to erase securely.", comment: "Open panel message")
         panel.begin { [weak self] result in
             if result == .OK { self?.incomingWhileRunning(panel.urls) }
         }
@@ -281,7 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
             .applicationName: "Permanent Eraser",
             .applicationVersion: "3.0 (Apple Silicon)",
             .credits: NSAttributedString(string:
-                "Reescritura nativa en Swift para Apple Silicon, basada en Permanent Eraser de Edenwaith (Chad Armstrong). Licencia MIT.")
+                NSLocalizedString("Native Swift rewrite for Apple Silicon, based on Permanent Eraser by Edenwaith (Chad Armstrong). MIT license.", comment: "About credits"))
         ])
     }
 
@@ -294,29 +296,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSSoundDelegate {
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
         appItem.submenu = appMenu
-        appMenu.addItem(withTitle: "Acerca de Permanent Eraser", action: #selector(showAbout), keyEquivalent: "")
+        appMenu.addItem(withTitle: NSLocalizedString("About Permanent Eraser", comment: "Menu item"), action: #selector(showAbout), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Preferencias…", action: #selector(openPreferences), keyEquivalent: ",")
+        appMenu.addItem(withTitle: NSLocalizedString("Preferences…", comment: "Menu item"), action: #selector(openPreferences), keyEquivalent: ",")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Ocultar Permanent Eraser", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = appMenu.addItem(withTitle: "Ocultar otras", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: NSLocalizedString("Hide Permanent Eraser", comment: "Menu item"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = appMenu.addItem(withTitle: NSLocalizedString("Hide Others", comment: "Menu item"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(withTitle: "Mostrar todo", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: NSLocalizedString("Show All", comment: "Menu item"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Salir de Permanent Eraser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: NSLocalizedString("Quit Permanent Eraser", comment: "Menu item"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let fileItem = NSMenuItem()
         mainMenu.addItem(fileItem)
-        let fileMenu = NSMenu(title: "Archivo")
+        let fileMenu = NSMenu(title: NSLocalizedString("File", comment: "Menu title"))
         fileItem.submenu = fileMenu
-        fileMenu.addItem(withTitle: "Abrir…", action: #selector(openPanel), keyEquivalent: "o")
-        fileMenu.addItem(withTitle: "Cerrar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileMenu.addItem(withTitle: NSLocalizedString("Open…", comment: "Menu item"), action: #selector(openPanel), keyEquivalent: "o")
+        fileMenu.addItem(withTitle: NSLocalizedString("Close", comment: "Menu item"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 
         let windowItem = NSMenuItem()
         mainMenu.addItem(windowItem)
-        let windowMenu = NSMenu(title: "Ventana")
+        let windowMenu = NSMenu(title: NSLocalizedString("Window", comment: "Menu title"))
         windowItem.submenu = windowMenu
-        windowMenu.addItem(withTitle: "Minimizar", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: NSLocalizedString("Minimize", comment: "Menu item"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         NSApp.windowsMenu = windowMenu
 
         NSApp.mainMenu = mainMenu

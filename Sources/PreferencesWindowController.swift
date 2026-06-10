@@ -10,9 +10,9 @@ final class PreferencesWindowController: NSObject {
     let window: NSWindow
     private let methodPopup = NSPopUpButton()
     private let methodDetail = NSTextField(labelWithString: "")
-    private let warnCheck = NSButton(checkboxWithTitle: "Avisar antes de borrar", target: nil, action: nil)
-    private let soundCheck = NSButton(checkboxWithTitle: "Reproducir sonido al terminar", target: nil, action: nil)
-    private let ssdCheck = NSButton(checkboxWithTitle: "Optimizar para SSD (1 pasada)", target: nil, action: nil)
+    private let warnCheck = NSButton(checkboxWithTitle: NSLocalizedString("Warn before erasing", comment: "Preferences checkbox"), target: nil, action: nil)
+    private let soundCheck = NSButton(checkboxWithTitle: NSLocalizedString("Play sound when finished", comment: "Preferences checkbox"), target: nil, action: nil)
+    private let ssdCheck = NSButton(checkboxWithTitle: NSLocalizedString("Optimize for SSD (1 pass)", comment: "Preferences checkbox"), target: nil, action: nil)
 
     override init() {
         let size = NSSize(width: 460, height: 250)
@@ -20,21 +20,23 @@ final class PreferencesWindowController: NSObject {
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable],
             backing: .buffered, defer: false)
-        window.title = "Preferencias"
+        window.title = NSLocalizedString("Preferences", comment: "Preferences window title")
         window.isReleasedWhenClosed = false
         window.center()
         let content = NSView(frame: NSRect(origin: .zero, size: size))
         window.contentView = content
         super.init()
 
-        let methodLabel = NSTextField(labelWithString: "Método de borrado:")
+        let methodLabel = NSTextField(labelWithString: NSLocalizedString("Erase method:", comment: "Preferences label"))
         methodLabel.frame = NSRect(x: 20, y: 200, width: 160, height: 20)
         methodLabel.alignment = .right
         content.addSubview(methodLabel)
 
         methodPopup.frame = NSRect(x: 190, y: 196, width: 250, height: 26)
-        methodPopup.addItems(withTitles: EraseMethod.allCases.map { $0.rawValue })
-        methodPopup.selectItem(withTitle: Preferences.method.rawValue)
+        methodPopup.addItems(withTitles: EraseMethod.allCases.map { $0.displayName })
+        if let idx = EraseMethod.allCases.firstIndex(of: Preferences.method) {
+            methodPopup.selectItem(at: idx)
+        }
         methodPopup.target = self
         methodPopup.action = #selector(methodChanged)
         content.addSubview(methodPopup)
@@ -65,7 +67,7 @@ final class PreferencesWindowController: NSObject {
         content.addSubview(soundCheck)
 
         let note = NSTextField(wrappingLabelWithString:
-            "Con \u{201C}Optimizar para SSD\u{201D} activo, en SSD internos se usa 1 pasada (reescribir más no aporta seguridad por copy-on-write/wear-leveling y desgasta el disco). Desactivalo para forzar todas las pasadas.")
+            NSLocalizedString("With \u{201C}Optimize for SSD\u{201D} on, internal SSDs get 1 pass (extra passes add no security due to copy-on-write/wear-leveling and wear the disk). Turn it off to force all passes.", comment: "Preferences footnote"))
         note.frame = NSRect(x: 20, y: 10, width: size.width - 40, height: 48)
         note.font = .systemFont(ofSize: 10)
         note.textColor = .tertiaryLabelColor
@@ -84,9 +86,9 @@ final class PreferencesWindowController: NSObject {
     }
 
     @objc private func methodChanged() {
-        if let title = methodPopup.titleOfSelectedItem,
-           let m = EraseMethod(rawValue: title) {
-            Preferences.method = m
+        let idx = methodPopup.indexOfSelectedItem
+        if idx >= 0 && idx < EraseMethod.allCases.count {
+            Preferences.method = EraseMethod.allCases[idx]
             updateDetail()
         }
     }

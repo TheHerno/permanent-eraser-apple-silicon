@@ -37,7 +37,7 @@ This version does the overwrite **inside the app, in pure Swift**:
   ends up as random bytes (only ~0.4% match, the expected 1/256 by chance).
 - Drag **files or folders** onto the Dock icon → secure erase.
 - Also: drag onto the window, **Finder context menu** (right-click › Services ›
-  **Borrar de forma segura**), or the **File › Open…** menu.
+  **Securely Erase**), or the **File › Open…** menu.
 - Erase methods (Preferences): Fast (1×), DoD 3×, **DoD 7× (default)**, Gutmann 35×.
 - **"Optimize for SSD (1 pass)"** toggle: on by default; turn it off to force
   all passes (full shredding) on the internal SSD too.
@@ -50,6 +50,8 @@ This version does the overwrite **inside the app, in pure Swift**:
 - Erases folders recursively; **symbolic links** are removed without touching
   their target.
 - Custom icon (shredder) generated with CoreGraphics ([Tools/MakeIcon.swift](Tools/MakeIcon.swift)).
+- **Localized (i18n)**: follows the system language — English (base) and Spanish
+  (`Resources/es.lproj`). The Finder service title is localized too.
 
 ## Build
 
@@ -74,13 +76,14 @@ Produces `build/Permanent Eraser.app` (~1.5 MB), ad-hoc signed.
 
 **Context menu**: it appears when you right-click files in Finder, near the
 bottom (directly or inside the **Services** submenu), after launching the app
-once. If it doesn't show up, enable it in **System Settings › Keyboard ›
-Keyboard Shortcuts… › Services › Files and Folders › Borrar de forma segura**,
-or from the terminal:
+once. The title follows your system language ("Securely Erase" / "Borrar de
+forma segura"). If it doesn't show up, enable it in **System Settings ›
+Keyboard › Keyboard Shortcuts… › Services › Files and Folders › Securely
+Erase**, or from the terminal:
 
 ```bash
 defaults write pbs NSServicesStatus -dict-add \
-  "com.edenwaith.permanenteraser.swift - Borrar de forma segura - eraseFiles" \
+  "com.edenwaith.permanenteraser.swift - Securely Erase - eraseFiles" \
   '{enabled_context_menu = 1; enabled_services_menu = 1; presentation_modes = {ContextMenu = 1; ServicesMenu = 1;};}'
 killall pbs Finder
 ```
@@ -112,7 +115,7 @@ Sources/
   SecureEraser.swift              Erase engine (pure Swift, background)
   EraseMethod.swift               Methods and pass patterns
   Preferences.swift               UserDefaults
-Resources/                        Custom icon + the original's sound (edited)
+Resources/                        Custom icon, the original's sound (edited), es.lproj localization
 Tools/                            Icon and sound generators (not shipped in the app)
 Info.plist                        CFBundleDocumentTypes = public.item (accepts the drop) + NSServices
 build.sh                          Compile + bundle + sign

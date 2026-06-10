@@ -1,0 +1,67 @@
+/* Permanent Eraser 3 — traducción al español (rioplatense).
+   Las claves son el texto base en inglés (idioma de desarrollo). */
+
+/* Ventana principal */
+"Drag files or folders here, or onto the Dock icon, to erase them securely." = "Arrastrá archivos o carpetas aquí, o sobre el icono del Dock, para borrarlos de forma segura.";
+"Choose Files…" = "Elegir archivos…";
+"Cancel" = "Cancelar";
+"Preparing…" = "Preparando…";
+"Erasing…" = "Borrando…";
+"Canceling…" = "Cancelando…";
+"%d of %d" = "%d de %d";
+
+/* Métodos de borrado */
+"Fast (1 pass)" = "Rápido (1 pasada)";
+"DoD 3-pass" = "DoD 3 pasadas";
+"DoD 7-pass (5220.22-M)" = "DoD 7 pasadas (5220.22-M)";
+"Gutmann 35-pass" = "Gutmann 35 pasadas";
+"One pass. Recommended for SSDs (fast, no unnecessary wear)." = "Una pasada. Recomendado para SSD (rápido y sin desgaste innecesario).";
+"Zeros, ones and random. DoD 5220.22-M standard." = "Ceros, unos y aleatorio. Estándar DoD 5220.22-M.";
+"Seven passes. DoD 5220.22-M ECE standard. Classic PE default." = "Siete pasadas. Estándar DoD 5220.22-M ECE. Predeterminado del PE clásico.";
+"Thirty-five passes (Gutmann). The most thorough and the slowest." = "Treinta y cinco pasadas (Gutmann). El más exhaustivo y el más lento.";
+
+/* Preferencias */
+"Preferences" = "Preferencias";
+"Erase method:" = "Método de borrado:";
+"Warn before erasing" = "Avisar antes de borrar";
+"Play sound when finished" = "Reproducir sonido al terminar";
+"Optimize for SSD (1 pass)" = "Optimizar para SSD (1 pasada)";
+"With “Optimize for SSD” on, internal SSDs get 1 pass (extra passes add no security due to copy-on-write/wear-leveling and wear the disk). Turn it off to force all passes." = "Con “Optimizar para SSD” activo, en SSD internos se usa 1 pasada (reescribir más no aporta seguridad por copy-on-write/wear-leveling y desgasta el disco). Desactivalo para forzar todas las pasadas.";
+
+/* Alertas y flujo */
+"An erase is in progress" = "Hay un borrado en curso";
+"If you quit now, the erase will stop. Files already overwritten cannot be recovered." = "Si salís ahora, el borrado se detendrá. Los archivos ya sobrescritos no se pueden recuperar.";
+"Quit Anyway" = "Salir igual";
+"Keep Erasing" = "Seguir borrando";
+"Permanently erase “%@”?" = "¿Borrar “%@” de forma permanente?";
+"Permanently erase %d items?" = "¿Borrar %d elementos de forma permanente?";
+"This cannot be undone: the data is overwritten and then deleted." = "Esta acción no se puede deshacer: los datos se sobrescriben y luego se eliminan.";
+"Erase" = "Borrar";
+"Don’t ask again" = "No volver a preguntar";
+"Done" = "Listo";
+"1 item securely erased." = "1 elemento borrado de forma segura.";
+"%d items securely erased." = "%d elementos borrados de forma segura.";
+"Partially erased" = "Borrado parcial";
+"%d erased; %d could not be erased." = "%d borrado(s); %d no se pudo(ieron) borrar.";
+"Canceled" = "Cancelado";
+"The erase was canceled." = "El borrado se canceló.";
+"Some items could not be erased" = "Algunos elementos no se pudieron borrar";
+"… and %d more." = "… y %d más.";
+"This is usually a permissions issue. Try files you own, or grant access in System Settings › Privacy & Security." = "Suele deberse a permisos. Probá con archivos de tu propiedad o concedé acceso en Ajustes › Privacidad y seguridad.";
+"Choose files or folders to erase securely." = "Elegí archivos o carpetas para borrar de forma segura.";
+
+/* Acerca de */
+"Native Swift rewrite for Apple Silicon, based on Permanent Eraser by Edenwaith (Chad Armstrong). MIT license." = "Reescritura nativa en Swift para Apple Silicon, basada en Permanent Eraser de Edenwaith (Chad Armstrong). Licencia MIT.";
+
+/* Menú */
+"About Permanent Eraser" = "Acerca de Permanent Eraser";
+"Preferences…" = "Preferencias…";
+"Hide Permanent Eraser" = "Ocultar Permanent Eraser";
+"Hide Others" = "Ocultar otras";
+"Show All" = "Mostrar todo";
+"Quit Permanent Eraser" = "Salir de Permanent Eraser";
+"File" = "Archivo";
+"Open…" = "Abrir…";
+"Close" = "Cerrar";
+"Window" = "Ventana";
+"Minimize" = "Minimizar";

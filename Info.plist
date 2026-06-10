@@ -21,21 +21,22 @@
 	<key>CFBundleIconFile</key>
 	<string>PermanentEraser</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>es</string>
+	<string>en</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Licencia MIT. Reescritura nativa Apple Silicon basada en Permanent Eraser de Edenwaith.</string>
-	<!-- Menú contextual del Finder: clic derecho › Servicios › Borrar de forma segura -->
+	<string>MIT license. Native Apple Silicon rewrite based on Permanent Eraser by Edenwaith.</string>
+	<!-- Finder context menu: right-click › Services › Securely Erase.
+	     El título se localiza vía <lang>.lproj/ServicesMenu.strings. -->
 	<key>NSServices</key>
 	<array>
 		<dict>
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Borrar de forma segura</string>
+				<string>Securely Erase</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>eraseFiles</string>
@@ -60,7 +61,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Cualquier elemento</string>
+			<string>Any item</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>

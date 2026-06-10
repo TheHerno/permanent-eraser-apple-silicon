@@ -82,7 +82,15 @@ defaults delete $BID   # SIEMPRE restaurar al terminar
 
 ## Convenciones
 
-- UI en **español rioplatense** (vos: "arrastrá", "elegí", "probá").
+- **i18n**: las cadenas visibles van SIEMPRE con `NSLocalizedString` usando el
+  texto en inglés como clave (idioma de desarrollo). La traducción al español
+  (rioplatense: "arrastrá", "elegí") vive en `Resources/es.lproj/Localizable.strings`
+  — toda cadena nueva se agrega ahí. El título del servicio del Finder se
+  localiza en `es.lproj/ServicesMenu.strings` (la clave es el `default` del
+  `NSMenuItem` en Info.plist).
+- `EraseMethod.rawValue` son IDs estables (`fast`/`dod3`/`dod7`/`gutmann`)
+  porque se persisten en UserDefaults; el texto visible sale de `displayName`.
+  NUNCA localizar un rawValue persistido.
 - Swift en modo `-swift-version 5` (el runtime es race-free; si migrás a Swift 6
   estricto, `SecureEraser` debería volverse `actor`).
 - Sin SwiftUI, sin storyboards/xib: toda la UI es programática con frames fijos.
@@ -96,6 +104,9 @@ defaults delete $BID   # SIEMPRE restaurar al terminar
   queda con 0 frames. Envolvé la escritura en una función.
 - Para zipear la `.app` usá **`ditto -c -k --keepParent`**, nunca `zip -r`
   (rompe la firma y los metadatos del bundle).
+- La clave de habilitación en `pbs NSServicesStatus` incluye el nombre
+  `default` del servicio: si ese nombre cambia, hay que reescribir la entrada
+  (`<bundle-id> - <nombre default> - eraseFiles`).
 - Tras reinstalar en `/Applications`, borrá `build/Permanent Eraser.app` o
   Spotlight/Launchpad mostrarán la app duplicada (mismo bundle id). El
   `build.sh` la regenera cada vez.

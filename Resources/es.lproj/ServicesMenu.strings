@@ -1,0 +1,3 @@
+/* Título del servicio del menú contextual del Finder.
+   La clave es el "default" del NSMenuItem en Info.plist. */
+"Securely Erase" = "Borrar de forma segura";

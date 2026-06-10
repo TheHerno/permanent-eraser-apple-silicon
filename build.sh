@@ -27,6 +27,7 @@ echo "›  Copiando recursos…"
 cp Info.plist "${APP}/Contents/Info.plist"
 cp Resources/PermanentEraser.icns "${APP}/Contents/Resources/"
 cp Resources/Shredder.aiff "${APP}/Contents/Resources/"
+cp -R Resources/es.lproj "${APP}/Contents/Resources/"
 printf 'APPL????' > "${APP}/Contents/PkgInfo"
 
 echo "›  Firmando (ad-hoc)…"
