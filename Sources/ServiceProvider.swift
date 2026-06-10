@@ -19,8 +19,18 @@ final class ServiceProvider: NSObject {
     @objc func eraseFiles(_ pboard: NSPasteboard,
                           userData: String?,
                           error: AutoreleasingUnsafeMutablePointer<NSString>?) {
-        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
-        let urls = (pboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL]) ?? []
+        var urls: [URL] = []
+
+        // Finder envía NSFilenamesPboardType (lista de rutas) para servicios
+        // declarados con NSSendTypes; otros emisores pueden mandar file-URLs.
+        let filenamesType = NSPasteboard.PasteboardType("NSFilenamesPboardType")
+        if let paths = pboard.propertyList(forType: filenamesType) as? [String] {
+            urls = paths.map { URL(fileURLWithPath: $0) }
+        } else {
+            let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+            urls = (pboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL]) ?? []
+        }
+
         guard !urls.isEmpty else { return }
         DispatchQueue.main.async { [weak self] in
             self?.onFiles?(urls)

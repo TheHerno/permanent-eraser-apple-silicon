@@ -41,9 +41,17 @@
 			<string>eraseFiles</string>
 			<key>NSPortName</key>
 			<string>Permanent Eraser</string>
-			<key>NSSendFileTypes</key>
+			<!-- Patrón legacy (NSSendTypes + NSRequiredContext) en vez del moderno
+			     NSSendFileTypes: es el único que Finder muestra de verdad en el
+			     menú contextual (verificado contra Keka/iTerm2/Ghostty). -->
+			<key>NSRequiredContext</key>
+			<dict>
+				<key>NSTextContent</key>
+				<string>FilePath</string>
+			</dict>
+			<key>NSSendTypes</key>
 			<array>
-				<string>public.item</string>
+				<string>NSFilenamesPboardType</string>
 			</array>
 		</dict>
 	</array>
