@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Permanent Eraser</string>
+	<key>CFBundleDisplayName</key>
+	<string>Permanent Eraser</string>
+	<key>CFBundleExecutable</key>
+	<string>PermanentEraser</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.edenwaith.permanenteraser.swift</string>
+	<key>CFBundleVersion</key>
+	<string>3.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>3.0</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleIconFile</key>
+	<string>PermanentEraser</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>es</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Licencia MIT. Reescritura nativa Apple Silicon basada en Permanent Eraser de Edenwaith.</string>
+	<!-- Menú contextual del Finder: clic derecho › Servicios › Borrar de forma segura -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Borrar de forma segura</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>eraseFiles</string>
+			<key>NSPortName</key>
+			<string>Permanent Eraser</string>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Permite arrastrar CUALQUIER archivo o carpeta sobre el icono del Dock -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Cualquier elemento</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.item</string>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

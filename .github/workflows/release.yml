@@ -1,0 +1,59 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Los runners macos-14+ son Apple Silicon (arm64), igual que el target.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar la app
+        run: ./build.sh
+
+      - name: Test del motor de borrado
+        run: |
+          swiftc -O -swift-version 5 -target arm64-apple-macos13.0 \
+            Sources/SecureEraser.swift Sources/EraseMethod.swift tests/main.swift \
+            -o build/erasetest
+          ./build/erasetest | tee /tmp/test.log
+          grep -q "RESULTADO: success" /tmp/test.log
+          grep -q "DESTINO del symlink intacto: true" /tmp/test.log
+
+      - name: Empaquetar (ditto preserva firma y metadatos del bundle)
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="$GITHUB_REF_NAME"
+          else
+            VERSION="main-$(git rev-parse --short HEAD)"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent "build/Permanent Eraser.app" "PermanentEraser3-$VERSION.zip"
+
+      - name: Release estable (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "PermanentEraser3-$VERSION.zip" \
+            --title "Permanent Eraser 3 $GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Release rodante "latest" (push a main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "PermanentEraser3-$VERSION.zip" \
+            --prerelease \
+            --title "Última build (${VERSION})" \
+            --notes "Build automática del último push a main. Para versiones estables usá los releases con tag v*."

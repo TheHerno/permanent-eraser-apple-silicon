@@ -1,0 +1,9 @@
+# Artefactos de compilación
+build/
+
+# macOS
+.DS_Store
+
+# Salidas temporales de herramientas
+*.o
+*.dSYM/
