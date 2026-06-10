@@ -1,82 +1,82 @@
-# Permanent Eraser 3 — nativo Apple Silicon (M4)
+# Permanent Eraser 3 — native Apple Silicon (M4)
 
-Reescritura desde cero, en **Swift + AppKit**, del [Permanent Eraser de Edenwaith](https://github.com/edenwaith/Permanent-Eraser).
-Borra archivos de forma segura **arrastrándolos al icono del Dock** (o a la
-ventana de la app). Binario **arm64 nativo**, sin Rosetta, sin procesos externos.
+A from-scratch rewrite, in **Swift + AppKit**, of [Edenwaith's Permanent Eraser](https://github.com/edenwaith/Permanent-Eraser).
+Securely erases files by **dragging them onto the Dock icon** (or onto the app
+window). **Native arm64** binary — no Rosetta, no external processes.
 
-## Descargar
+## Download
 
-Bajá el `.zip` más reciente desde [**Releases**](../../releases/latest),
-descomprimilo y seguí los pasos de [Instalar y usar](#instalar-y-usar).
-Cada push a `main` publica una build automática; los tags `v*` crean versiones estables.
+Grab the latest `.zip` from [**Releases**](../../releases/latest), unzip it and
+follow [Install & use](#install--use). Every push to `main` publishes an
+automatic build; `v*` tags create stable versions.
 
-## ¿Por qué una reescritura y no recompilar el original?
+## Why a rewrite instead of recompiling the original?
 
-El PE original **no borra archivos por sí mismo**: lanza un proceso externo al
-binario `srm` (secure remove) que venía **compilado solo para Intel** y que
-además Apple eliminó de macOS. Sumado a APIs ya retiradas
-(`AuthorizationExecuteWithPrivileges`/`STPrivilegedTask`), la librería `AGRegex`
-y gestión manual de memoria (MRC), portarlo 1:1 era más trabajo y más frágil que
-hacer un núcleo nuevo y limpio.
+The original PE **doesn't erase files itself**: it shells out to the `srm`
+(secure remove) binary, which shipped **compiled for Intel only** and which
+Apple has also removed from macOS. Combined with retired APIs
+(`AuthorizationExecuteWithPrivileges`/`STPrivilegedTask`), the `AGRegex`
+library and manual memory management (MRC), porting it 1:1 was more work and
+more fragile than building a clean new core.
 
-Esta versión hace la sobrescritura **dentro de la app, en Swift puro**:
+This version does the overwrite **inside the app, in pure Swift**:
 
-- **Nativa arm64** para M-series (probado en M4 Pro / macOS 26).
-- **Más eficiente**: en vez de lanzar un proceso `srm` por archivo, sobrescribe
-  con buffers de 4 MiB en un hilo de fondo (`F_NOCACHE` para no ensuciar la
-  caché, `F_FULLFSYNC` para forzar la escritura al medio). La UI nunca se traba.
-- **Inteligente con SSD**: en discos internos (siempre SSD en Apple Silicon)
-  hace **una sola pasada**, igual que decidía el original, porque reescribir N
-  veces no aporta seguridad real y solo desgasta el disco (ver nota abajo).
+- **Native arm64** for M-series (tested on M4 Pro / macOS 26).
+- **More efficient**: instead of spawning an `srm` process per file, it
+  overwrites with 4 MiB buffers on a background thread (`F_NOCACHE` to avoid
+  polluting the cache, `F_FULLFSYNC` to force the write to the medium). The UI
+  never freezes.
+- **SSD-aware**: on internal drives (always SSD on Apple Silicon) it does a
+  **single pass**, just like the original decided, because overwriting N times
+  provides no real security and only wears the disk (see note below).
 
-## Funciones
+## Features
 
-- **Shredding real**: sobrescribe el contenido del archivo (con el patrón de
-  cada pasada) y *después* lo desvincula. No es un `rm` pelado. Verificado:
-  un archivo de 1 MB de `0xAB` queda en bytes aleatorios (solo ~0.4% coincide,
-  el azar esperado de 1/256).
-- Arrastrar **archivos o carpetas** al icono del Dock → borrado seguro.
-- También: arrastrar a la ventana, **menú contextual del Finder** (clic derecho ›
-  Servicios › **Borrar de forma segura**), o menú **Archivo › Abrir…**.
-- Métodos de borrado (Preferencias): Rápido (1×), DoD 3×, **DoD 7× (predeterminado)**, Gutmann 35×.
-- Toggle **"Optimizar para SSD (1 pasada)"**: activo por defecto; desactivalo para
-  forzar todas las pasadas (shredding completo) también en SSD interno.
-- Diálogo de confirmación con opción "no volver a preguntar".
-- Barra de progreso, contador en el **badge del Dock** y sonido al terminar
-  (el `Shredder.aiff` del original, recortado a 2,2 s y con −30% de volumen).
-- Comportamiento "lanzador" como el PE clásico: si la app se abre por un drop
-  al Dock o el menú contextual, borra, suena y **se cierra sola**; si ya estaba
-  abierta, queda abierta.
-- Borra carpetas recursivamente; los **enlaces simbólicos** se eliminan sin
-  tocar su destino.
-- Ícono propio (trituradora) generado con CoreGraphics ([Tools/MakeIcon.swift](Tools/MakeIcon.swift)).
+- **Real shredding**: overwrites the file's contents (with each pass's pattern)
+  and *then* unlinks it. It's not a bare `rm`. Verified: a 1 MB file of `0xAB`
+  ends up as random bytes (only ~0.4% match, the expected 1/256 by chance).
+- Drag **files or folders** onto the Dock icon → secure erase.
+- Also: drag onto the window, **Finder context menu** (right-click › Services ›
+  **Borrar de forma segura**), or the **File › Open…** menu.
+- Erase methods (Preferences): Fast (1×), DoD 3×, **DoD 7× (default)**, Gutmann 35×.
+- **"Optimize for SSD (1 pass)"** toggle: on by default; turn it off to force
+  all passes (full shredding) on the internal SSD too.
+- Confirmation dialog with a "don't ask again" option.
+- Progress bar, **Dock badge** counter, and a sound on completion (the
+  original's `Shredder.aiff`, trimmed to 2.2 s and −30% volume).
+- "Launcher" behavior like the classic PE: if the app is opened by a Dock drop
+  or the context menu, it erases, plays the sound and **quits itself**; if it
+  was already open, it stays open.
+- Erases folders recursively; **symbolic links** are removed without touching
+  their target.
+- Custom icon (shredder) generated with CoreGraphics ([Tools/MakeIcon.swift](Tools/MakeIcon.swift)).
 
-## Compilar
+## Build
 
-Requiere Xcode (o las Command Line Tools) en un Mac Apple Silicon.
+Requires Xcode (or the Command Line Tools) on an Apple Silicon Mac.
 
 ```bash
 ./build.sh
 ```
 
-Genera `build/Permanent Eraser.app` (~1.5 MB), firmada ad-hoc.
+Produces `build/Permanent Eraser.app` (~1.5 MB), ad-hoc signed.
 
-## Instalar y usar
+## Install & use
 
-1. Copiá `Permanent Eraser.app` a `/Applications`.
-2. Primer arranque: si Gatekeeper se queja (está firmada ad-hoc, sin cuenta de
-   desarrollador), hacé **clic derecho › Abrir** una vez.
-3. Arrastrá el icono de la app **al Dock**.
-4. Arrastrá cualquier archivo o carpeta **sobre ese icono** → confirmá → borrado.
+1. Copy `Permanent Eraser.app` to `/Applications`.
+2. First launch: if Gatekeeper complains (it's ad-hoc signed, no developer
+   account), **right-click › Open** once.
+3. Drag the app icon **to the Dock**.
+4. Drag any file or folder **onto that icon** → confirm → erased.
 
-> En el primer borrado dentro de Escritorio/Documentos/Descargas, macOS puede
-> pedir permiso de acceso a esa carpeta (TCC). Es normal; concedelo.
+> On the first erase inside Desktop/Documents/Downloads, macOS may ask for
+> access to that folder (TCC). That's normal; grant it.
 
-**Menú contextual**: aparece al hacer clic derecho sobre archivos en el Finder,
-abajo de todo (directo o dentro del submenú **Servicios**), después de abrir la
-app por primera vez. Si no aparece, activalo en **Ajustes del Sistema › Teclado ›
-Funciones rápidas de teclado… › Servicios › Archivos y carpetas › Borrar de
-forma segura**, o desde la terminal:
+**Context menu**: it appears when you right-click files in Finder, near the
+bottom (directly or inside the **Services** submenu), after launching the app
+once. If it doesn't show up, enable it in **System Settings › Keyboard ›
+Keyboard Shortcuts… › Services › Files and Folders › Borrar de forma segura**,
+or from the terminal:
 
 ```bash
 defaults write pbs NSServicesStatus -dict-add \
@@ -85,47 +85,47 @@ defaults write pbs NSServicesStatus -dict-add \
 killall pbs Finder
 ```
 
-## Nota honesta sobre "borrado seguro" en SSD
+## An honest note about "secure erase" on SSDs
 
-En el SSD interno de un Mac Apple Silicon, sobrescribir un archivo **no**
-garantiza destruir los bloques físicos originales: APFS es *copy-on-write* y el
-SSD hace *wear-leveling*, así que las escrituras caen en bloques nuevos. Por eso
-Apple retiró "Vaciar la papelera de forma segura" en OS X 10.11.
+On the internal SSD of an Apple Silicon Mac, overwriting a file does **not**
+guarantee destroying the original physical blocks: APFS is *copy-on-write* and
+the SSD does *wear-leveling*, so writes land on fresh blocks. That's why Apple
+removed "Secure Empty Trash" in OS X 10.11.
 
-La protección real de tus datos en estos Macs es el **cifrado por hardware del
-Secure Enclave + FileVault**: con FileVault activo, borrar el archivo (y que el
-sistema descarte sus claves) es lo que lo vuelve irrecuperable. Por eso esta app
-usa **1 pasada** en discos internos.
+The real protection for your data on these Macs is the **hardware encryption of
+the Secure Enclave + FileVault**: with FileVault on, deleting the file (and the
+system discarding its keys) is what makes it unrecoverable. That's why this app
+uses **1 pass** on internal drives.
 
-Las múltiples pasadas (DoD/Gutmann) **sí** son útiles en **HDD externos** y
-medios magnéticos; ahí la app respeta el método que elijas en Preferencias.
+Multiple passes (DoD/Gutmann) **are** useful on **external HDDs** and magnetic
+media; there the app honors whichever method you pick in Preferences.
 
-## Estructura
+## Layout
 
 ```
 Sources/
-  main.swift                      Punto de entrada
-  AppDelegate.swift               Eventos de apertura (drag-to-dock), menú, flujo, política de cierre
-  MainWindowController.swift       Ventana, zona de arrastre, progreso
-  PreferencesWindowController.swift  Preferencias
-  ServiceProvider.swift           Menú contextual del Finder (NSServices)
-  SecureEraser.swift              Motor de borrado (Swift puro, en background)
-  EraseMethod.swift               Métodos y patrones de pasadas
+  main.swift                      Entry point
+  AppDelegate.swift               Open events (drag-to-dock), menu, flow, quit policy
+  MainWindowController.swift      Window, drop zone, progress
+  PreferencesWindowController.swift  Preferences
+  ServiceProvider.swift           Finder context menu (NSServices)
+  SecureEraser.swift              Erase engine (pure Swift, background)
+  EraseMethod.swift               Methods and pass patterns
   Preferences.swift               UserDefaults
-Resources/                        Ícono propio + sonido del original (editado)
-Tools/                            Generadores de ícono y de sonido (no van en la app)
-Info.plist                        CFBundleDocumentTypes = public.item (acepta el drop) + NSServices
-build.sh                          Compila + empaqueta + firma
-tests/main.swift                  Arnés de prueba del motor de borrado
-.github/workflows/release.yml     CI: compila, testea y publica releases
-AGENTS.md                         Guía para trabajar en este repo con agentes de IA
+Resources/                        Custom icon + the original's sound (edited)
+Tools/                            Icon and sound generators (not shipped in the app)
+Info.plist                        CFBundleDocumentTypes = public.item (accepts the drop) + NSServices
+build.sh                          Compile + bundle + sign
+tests/main.swift                  Test harness for the erase engine
+.github/workflows/release.yml     CI: builds, tests and publishes releases
+AGENTS.md                         Guide for working in this repo with AI agents
 ```
 
-## Licencia y créditos
+## License & credits
 
-**MIT** (ver [LICENSE](LICENSE)). Basado en
-**[Permanent Eraser](https://github.com/edenwaith/Permanent-Eraser)** de
-Chad Armstrong / Edenwaith, también MIT. De ese proyecto se reutiliza el sonido
-de trituradora (editado); el ícono y todo el código de esta versión son nuevos.
-Reescritura no oficial, sin afiliación con Edenwaith — mantiene el espíritu y
-la experiencia de uso del original, modernizada y nativa para Apple Silicon.
+**MIT** (see [LICENSE](LICENSE)). Based on
+**[Permanent Eraser](https://github.com/edenwaith/Permanent-Eraser)** by
+Chad Armstrong / Edenwaith, also MIT. The shredder sound (edited) is reused from
+that project; the icon and all the code in this version are new. Unofficial
+rewrite, not affiliated with Edenwaith — it keeps the spirit and the user
+experience of the original, modernized and native for Apple Silicon.
